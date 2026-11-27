@@ -161,8 +161,12 @@ main() {
       ;;
       8)
         echo "Importo personale 'precedente' "
+        local SHOW_EMPLOYEES_TO_IMPORT=7
         local IMPORT_OLD_EMPLOYEES=8
         local CHECK_EMPLOYEES=19
+        
+        ./gestisciPersonale.sh "$SHOW_EMPLOYEES_TO_IMPORT"
+        read -p "Premi per continuare " -r _
 
         ./gestisciPersonale.sh "$IMPORT_OLD_EMPLOYEES"
         ./gestisciPersonale.sh "$CHECK_EMPLOYEES"
@@ -185,7 +189,7 @@ main() {
         echo "Premi un tasto per proseguire con la creazione degli account "
         read -p "Premi per continuare " -r _
 
-        echo "creo email"
+        echo "creo email docenti"
         ./gestisciPersonale.sh "$CREATE_MAIL_NEW_TEACHER"
         echo "creo email ata"
         ./gestisciPersonale.sh "$CREATE_MAIL_NEW_ATA"
