@@ -359,6 +359,7 @@ main() {
                 echo "23 Visualizza studenti con org unit errata"
 
                 query="$(queryGSuite::studentiOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
+                echo "$query"
                 $SQLITE_CMD -header -table studenti.db "$query"
             ;;
             24)
@@ -371,6 +372,14 @@ main() {
                 echo "25 Visualizza personale ATA con org unit errata"
 
                 query="$(queryGSuite::ataOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
+                $SQLITE_CMD -header -table studenti.db "$query"
+            ;;
+            26)
+                echo "26 Visualizza studenti DIURNO con org unit errata"
+
+                query="$(queryGSuite::studentiArgoDiurnoOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
+                
+                echo "$query" 
                 $SQLITE_CMD -header -table studenti.db "$query"
             ;;
             27)
@@ -386,8 +395,15 @@ main() {
 
                 query="$(queryGSuite::studentiGSuiteNonArgo "sg.nome, sg.cognome, sg.email_gsuite, sg.org_unit" )"
 
-                echo "$query"
                 $SQLITE_CMD -header -table studenti.db "$query;"
+            ;;
+            29)
+                echo "29 Visualizza studenti SIRIO con org unit errata"
+
+                query="$(queryGSuite::studentiArgoSirioOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
+                
+                echo "$query" 
+                $SQLITE_CMD -header -table studenti.db "$query"
             ;;
             *)
                 echo "Opzione non valida. Per favore, scegli un numero tra 1 e 20."

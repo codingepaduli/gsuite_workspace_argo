@@ -187,6 +187,78 @@ function queryGSuite::utentiGSuiteTutti {
   echo "$query"
 }
 
+function queryGSuite::studentiGSuiteTuttiConEmail {
+  local queryParam
+  queryParam="$(queryGSuite::defaultUsersParam)"
+  
+  # clona mappa
+  local -A usersParam=()
+  eval "$queryParam"
+
+  # modifica mappa
+  usersParam[FIELDS]="${1:-${usersParam[FIELDS]}}"
+  usersParam[ORDERING]="${2:-${usersParam[ORDERING]}}"
+
+  usersParam[FLAG_EMAIL_GSUITE_EXISTS]="$FLAG_ON"
+  usersParam[FLAG_EMAIL_GSUITE_PREFIX_IN]="$FLAG_ON"
+  usersParam[FILTER_EMAIL_GSUITE_PREFIX_IN]=" 's.' "
+
+  # clona mappa modificata
+  queryParam="$(declare -p "usersParam")"
+
+  local query
+  query="$(queryGSuite::getQueryUtentiGSuite "$queryParam")"
+  echo "$query"
+}
+
+function queryGSuite::docentiGSuiteTuttiConEmail {
+  local queryParam
+  queryParam="$(queryGSuite::defaultUsersParam)"
+  
+  # clona mappa
+  local -A usersParam=()
+  eval "$queryParam"
+
+  # modifica mappa
+  usersParam[FIELDS]="${1:-${usersParam[FIELDS]}}"
+  usersParam[ORDERING]="${2:-${usersParam[ORDERING]}}"
+
+  usersParam[FLAG_EMAIL_GSUITE_EXISTS]="$FLAG_ON"
+  usersParam[FLAG_EMAIL_GSUITE_PREFIX_IN]="$FLAG_ON"
+  usersParam[FILTER_EMAIL_GSUITE_PREFIX_IN]=" 'd.' "
+
+  # clona mappa modificata
+  queryParam="$(declare -p "usersParam")"
+
+  local query
+  query="$(queryGSuite::getQueryUtentiGSuite "$queryParam")"
+  echo "$query"
+}
+
+function queryGSuite::ataGSuiteTuttiConEmail {
+  local queryParam
+  queryParam="$(queryGSuite::defaultUsersParam)"
+  
+  # clona mappa
+  local -A usersParam=()
+  eval "$queryParam"
+
+  # modifica mappa
+  usersParam[FIELDS]="${1:-${usersParam[FIELDS]}}"
+  usersParam[ORDERING]="${2:-${usersParam[ORDERING]}}"
+
+  usersParam[FLAG_EMAIL_GSUITE_EXISTS]="$FLAG_ON"
+  usersParam[FLAG_EMAIL_GSUITE_PREFIX_IN]="$FLAG_ON"
+  usersParam[FILTER_EMAIL_GSUITE_PREFIX_IN]=" 'a.' "
+
+  # clona mappa modificata
+  queryParam="$(declare -p "usersParam")"
+
+  local query
+  query="$(queryGSuite::getQueryUtentiGSuite "$queryParam")"
+  echo "$query"
+}
+
 function queryGSuite::normalizeFields() {
   local TABLE="${1:-${TABELLA_UTENTI_GSUITE}}"
   
@@ -381,5 +453,41 @@ function queryGSuite::studentiGSuiteNonArgo {
       LEFT JOIN ($queryStudentiArgo) AS sa
       ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
     WHERE sa.email_gsuite IS NULL OR TRIM(LOWER(sa.email_gsuite)) = '' 
+  "
+}
+
+function queryGSuite::studentiArgoDiurnoOrgUnitErrata {
+  local stFields="cognome,nome,cod_fisc,st.cl,st.sez,e_mail,email_pa,email_ma,email_gen,matricola,codicesidi,datan,ritira,datar,email_gsuite,aggiunto_il, sz.cl,letter,addr_argo,sez_argo,addr_gsuite,sez_gsuite,sezione_gsuite,email_coordinatore"
+  local stOrder=" UPPER(cod_fisc) "
+  local queryStudentiArgo="$(query::queryStudentiDiurnoTutti "$stFields" "$stOrder" )"
+
+  local queryStudentiGSuite="$(queryGSuite::studentiGSuiteTuttiConEmail )"
+
+  local DEFAULT_FIELDS="sg.*, sa.*"
+  local FIELDS="${1:-${DEFAULT_FIELDS}}"
+  echo "
+    SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
+    FROM ($queryStudentiGSuite) AS sg
+      LEFT JOIN ($queryStudentiArgo) AS sa
+      ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
+    WHERE LOWER(sg.org_unit) NOT IN ('/studenti/diurno'); 
+  "
+}
+
+function queryGSuite::studentiArgoSirioOrgUnitErrata {
+  local stFields="cognome,nome,cod_fisc,st.cl,st.sez,e_mail,email_pa,email_ma,email_gen,matricola,codicesidi,datan,ritira,datar,email_gsuite,aggiunto_il, sz.cl,letter,addr_argo,sez_argo,addr_gsuite,sez_gsuite,sezione_gsuite,email_coordinatore"
+  local stOrder=" UPPER(cod_fisc) "
+  local queryStudentiArgo="$(query::queryStudentiSirioTutti "$stFields" "$stOrder" )"
+
+  local queryStudentiGSuite="$(queryGSuite::studentiGSuiteTuttiConEmail )"
+
+  local DEFAULT_FIELDS="sg.*, sa.*"
+  local FIELDS="${1:-${DEFAULT_FIELDS}}"
+  echo "
+    SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
+    FROM ($queryStudentiGSuite) AS sg
+      LEFT JOIN ($queryStudentiArgo) AS sa
+      ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
+    WHERE LOWER(sg.org_unit) NOT IN ('/studenti/serale'); 
   "
 }
