@@ -466,7 +466,7 @@ function queryGSuite::studentiArgoDiurnoOrgUnitErrata {
   local DEFAULT_FIELDS="sg.*, sa.*"
   local FIELDS="${1:-${DEFAULT_FIELDS}}"
   echo "
-    SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
+    SELECT $FIELDS
       FROM ($queryStudentiArgo) AS sa
         INNER JOIN ($queryStudentiGSuite) AS sg
       ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
@@ -485,7 +485,7 @@ function queryGSuite::studentiArgoSirioOrgUnitErrata {
   local DEFAULT_FIELDS="sg.*, sa.*"
   local FIELDS="${1:-${DEFAULT_FIELDS}}"
   echo "
-    SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
+    SELECT $FIELDS
       FROM ($queryStudentiArgo) AS sa
         INNER JOIN ($queryStudentiGSuite) AS sg
       ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
