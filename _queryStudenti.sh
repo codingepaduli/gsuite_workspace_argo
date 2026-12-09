@@ -430,6 +430,61 @@ function query::queryStudentiTutti {
   echo "$query"
 }
 
+function query::queryStudentiDiurnoTutti {
+  # Questa query filtra gli studenti per i campi "cl" e "addr_argo",
+  # dando priorità alla configurazione dell'ambiente in modo 
+  # da poter configurare di lavorare solo sulle classi scelte 
+  local queryParam
+  queryParam="$(query::defaultStudentsParam)"
+  
+  # clona mappa
+  local -A studentsParam=()
+  eval "$queryParam"
+
+  # modifica mappa
+  studentsParam[FIELDS]="${1:-${studentsParam[FIELDS]}}"
+  studentsParam[ORDERING]="${2:-${studentsParam[ORDERING]}}"
+  studentsParam[TABLE]="${3:-${studentsParam[TABLE]}}"
+
+  # modifico filtro sezioni per il solo diurno
+  studentsParam[FLAG_ADDRESS_ARGO_IN]="$FLAG_ON"
+  studentsParam[FILTER_ADDRESS_ARGO_IN]="$SQL_SEZIONI_DIURNO"
+
+  # clona mappa modificata
+  queryParam="$(declare -p "studentsParam")"
+
+  local query
+  query="$(query::getQueryStudenti "$queryParam")"
+  echo "$query"
+}
+
+function query::queryStudentiSirioTutti {
+  # Questa query filtra gli studenti per i campi "cl" e "addr_argo",
+  # dando priorità alla configurazione dell'ambiente in modo 
+  # da poter configurare di lavorare solo sulle classi scelte 
+  local queryParam
+  queryParam="$(query::defaultStudentsParam)"
+  
+  # clona mappa
+  local -A studentsParam=()
+  eval "$queryParam"
+
+  # modifica mappa
+  studentsParam[FIELDS]="${1:-${studentsParam[FIELDS]}}"
+  studentsParam[ORDERING]="${2:-${studentsParam[ORDERING]}}"
+  studentsParam[TABLE]="${3:-${studentsParam[TABLE]}}"
+
+  # modifico filtro sezioni per il solo diurno
+  studentsParam[FLAG_ADDRESS_ARGO_IN]="$FLAG_ON"
+  studentsParam[FILTER_ADDRESS_ARGO_IN]="$SQL_SEZIONI_SERALE"
+
+  # clona mappa modificata
+  queryParam="$(declare -p "studentsParam")"
+
+  local query
+  query="$(query::getQueryStudenti "$queryParam")"
+  echo "$query"
+}
 
 function query::queryStudentiTuttiEscludiConfigurazioneAmbiente {
   # Questa query NON filtra gli studenti per i campi "cl" e "addr_argo",

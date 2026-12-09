@@ -148,13 +148,17 @@ show_menu() {
     echo "17. Sposta studenti serale con OU errata su OU 'Serale'"
     echo "18. Visualizza personale con OU errata"
     echo "19. Sposta personale con OU errata"
-    echo "22 Visualizza tutti gli utenti"
-    echo "23 Visualizza studenti con org unit errata"
-    echo "24 Visualizza docenti con org unit errata"
-    echo "25 Visualizza personale ATA con org unit errata"
-    
-    echo "27 Visualizza studenti in Argo e non in GSuite "
-    echo "28 Visualizza studenti in GSuite e non in Argo"
+    echo "22. Visualizza tutti gli utenti"
+    echo "23. Visualizza studenti con org unit errata"
+    echo "24. Visualizza docenti con org unit errata"
+    echo "25. Visualizza personale ATA con org unit errata"
+    echo "26. Visualizza studenti DIURNO con org unit errata"
+    echo "27. Visualizza studenti in Argo e non in GSuite "
+    echo "28. Visualizza studenti in GSuite e non in Argo"
+    echo "29. Visualizza studenti SIRIO con org unit errata"
+    echo "30. Sposta studenti diurno con OU errata su OU 'Diurno'"
+    echo "31. Sposta studenti serale con OU errata su OU 'Serale'"
+
     echo "20. Esci"
 }
 
@@ -378,8 +382,6 @@ main() {
                 echo "26 Visualizza studenti DIURNO con org unit errata"
 
                 query="$(queryGSuite::studentiArgoDiurnoOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
-                
-                echo "$query" 
                 $SQLITE_CMD -header -table studenti.db "$query"
             ;;
             27)
@@ -401,9 +403,19 @@ main() {
                 echo "29 Visualizza studenti SIRIO con org unit errata"
 
                 query="$(queryGSuite::studentiArgoSirioOrgUnitErrata "nome, cognome, email_gsuite, org_unit" )"
-                
-                echo "$query" 
                 $SQLITE_CMD -header -table studenti.db "$query"
+            ;;
+            30)
+                echo "Sposta studenti diurno con OU errata su OU 'Diurno'"
+
+                query="$(queryGSuite::studentiArgoDiurnoOrgUnitErrata "email_gsuite" )"
+                $RUN_CMD_WITH_QUERY --command moveUsersToOU --group "/Studenti/Diurno" --query "$query"
+            ;;
+            31)
+                echo "Sposta studenti serale con OU errata su OU 'Serale'"
+
+                query="$(queryGSuite::studentiArgoSirioOrgUnitErrata "email_gsuite" )"
+                $RUN_CMD_WITH_QUERY --command moveUsersToOU --group "/Studenti/Serale" --query "$query"
             ;;
             *)
                 echo "Opzione non valida. Per favore, scegli un numero tra 1 e 20."

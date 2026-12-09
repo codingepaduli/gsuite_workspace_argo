@@ -467,10 +467,11 @@ function queryGSuite::studentiArgoDiurnoOrgUnitErrata {
   local FIELDS="${1:-${DEFAULT_FIELDS}}"
   echo "
     SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
-    FROM ($queryStudentiGSuite) AS sg
-      LEFT JOIN ($queryStudentiArgo) AS sa
+      FROM ($queryStudentiArgo) AS sa
+        INNER JOIN ($queryStudentiGSuite) AS sg
       ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
-    WHERE LOWER(sg.org_unit) NOT IN ('/studenti/diurno'); 
+    WHERE 1=1
+      AND LOWER(sg.org_unit) NOT IN ('/studenti/diurno'); 
   "
 }
 
@@ -485,9 +486,10 @@ function queryGSuite::studentiArgoSirioOrgUnitErrata {
   local FIELDS="${1:-${DEFAULT_FIELDS}}"
   echo "
     SELECT sg.email_gsuite, sg.org_unit, sa.cognome, sa.nome
-    FROM ($queryStudentiGSuite) AS sg
-      LEFT JOIN ($queryStudentiArgo) AS sa
+      FROM ($queryStudentiArgo) AS sa
+        INNER JOIN ($queryStudentiGSuite) AS sg
       ON LOWER(sa.email_gsuite) = LOWER(sg.email_gsuite)
-    WHERE LOWER(sg.org_unit) NOT IN ('/studenti/serale'); 
+    WHERE 1=1
+      AND LOWER(sg.org_unit) NOT IN ('/studenti/serale'); 
   "
 }
