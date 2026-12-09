@@ -30,7 +30,7 @@ function query::createTableIfNotExists() {
 
 function query::defaultSectionParam() {
   local -A sectionParam=()
-  sectionParam[FIELDS]=" * "
+  sectionParam[FIELDS]=" cl,letter,addr_argo,sez_argo,addr_gsuite,sez_gsuite,sezione_gsuite,email_coordinatore "
   sectionParam[ORDERING]=" sezione_gsuite "
   sectionParam[FLAG_YEARS]="$FLAG_ON"
   sectionParam[FILTER_YEARS]="$SQL_FILTRO_ANNI"
