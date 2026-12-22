@@ -28,7 +28,7 @@ show_menu() {
     echo "5. Cancello i gruppi CdC"
     echo "6. Esporta un unico elenco docenti con classi associate in file CSV"
     echo "7. Aggiungi TUTTI i membri ai gruppi dei Cdc"
-    echo " "
+    echo "8. Tolgo TUTTI i membri dei gruppi dei CdC"
     echo "9. Aggiungi i NUOVI membri ai gruppi dei Cdc"
     echo " "
     echo "11. Cancella tutti i gruppi dei bienni da GSuite"
@@ -139,6 +139,8 @@ main() {
     7)
       echo "Inserisco TUTTI i membri nei gruppi dei CdC"
 
+      mkdir -p "$EXPORT_DIR_DATE"
+
       local FIELDS=" DISTINCT 'CDC_' || sezione_gsuite AS sezione_gsuite, LOWER(email_gsuite) AS email_gsuite "
       local ORDERING="sezione_gsuite, cognome, nome"
       query="$(queryCdC::queryAllCdc "$FIELDS" "$ORDERING" )"
@@ -149,6 +151,16 @@ main() {
 
       # Inserisco TUTTI i membri nei gruppi
       $RUN_CMD_WITH_QUERY --command addMembersToGroupByMap --group " NO " --query  "$query"
+    ;;
+    8)
+      echo "Tolgo TUTTI i membri dei gruppi dei CdC"
+
+      local FIELDS=" DISTINCT 'CDC_' || sezione_gsuite AS sezione_gsuite, LOWER(email_gsuite) AS email_gsuite "
+      local ORDERING="sezione_gsuite, cognome, nome"
+      query="$(queryCdC::queryAllCdc "$FIELDS" "$ORDERING" )"
+
+      # Rimuovo TUTTI i membri nei gruppi
+      $RUN_CMD_WITH_QUERY --command deleteMembersFromGroupByMap --group " NO " --query  "$query"
     ;;
     9)
       echo "Inserisco i NUOVI membri nei gruppi dei CdC"
