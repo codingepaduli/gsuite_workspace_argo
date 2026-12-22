@@ -33,7 +33,11 @@ function queryCdC::normalizeFields() {
     UPDATE $TABLE 
     SET Docente = TRIM(UPPER(Docente)),
         Materie = TRIM(UPPER(Materie)),
-        Classi = SUBSTR(Classi, 1, INSTR(Classi,' ')-1);
+        Classi = CASE
+          WHEN INSTR(LOWER(SUBSTR(Classi, INSTR(Classi, ' ') + 1)), 'serale') > 0
+          THEN SUBSTR(Classi, 1, INSTR(Classi, ' ') - 1) || '_sirio'
+          ELSE SUBSTR(Classi, 1, INSTR(Classi, ' ') - 1)
+        END;
   "
 }
 
