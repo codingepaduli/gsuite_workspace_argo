@@ -41,18 +41,6 @@ show_menu() {
 
 # Funzione principale
 main() {
-
-  local querySezioni
-  querySezioni="$(query::querySezioniTutte "sezione_gsuite" )"
-
-  local queryBienni
-  queryBienni="$(queryCdC::queryAllCdc " DISTINCT LOWER(biennio) " " LOWER(biennio) " )"
-
-  declare -a bienni
-  readarray -t bienni < <( $SQLITE_CMD -csv studenti.db "$queryBienni" )
-
-  echo "bienni: ${bienni[@]}"
-
   local query
 
   choice="$1"
@@ -94,6 +82,9 @@ main() {
       echo "Esporta i dati dei CdC in CSV, un file per ogni CdC"
 
       mkdir -p "$EXPORT_DIR_DATE"
+
+      local querySezioni
+      querySezioni="$(query::querySezioniTutte "sezione_gsuite" )"
                 
       while IFS="," read -r sezione_gsuite; do
         # Query dati di CdC per sezione
@@ -109,6 +100,9 @@ main() {
     4)
       echo "Crea i gruppi CdC ..."
 
+      local querySezioni
+      querySezioni="$(query::querySezioniTutte "sezione_gsuite" )"
+
       while IFS="," read -r sezione_gsuite; do
         local CDC="CDC_$sezione_gsuite"
 
@@ -118,6 +112,9 @@ main() {
     ;;
     5)
       echo "Cancello i gruppi CdC ..."
+
+      local querySezioni
+      querySezioni="$(query::querySezioniTutte "sezione_gsuite" )"
 
       while IFS="," read -r sezione_gsuite; do
         local CDC="CDC_$sezione_gsuite"
@@ -165,12 +162,30 @@ main() {
     11)
       echo "Cancella tutti i gruppi dei bienni da GSuite"
 
+      local queryBienni
+      queryBienni="$(queryCdC::queryAllCdc " DISTINCT LOWER(biennio) " " LOWER(biennio) " )"
+
+      declare -a bienni
+      readarray -t bienni < <( $SQLITE_CMD -csv studenti.db "$queryBienni" )
+
+      echo "bienni: ${bienni[@]}"
+      read -p "Premi per continuare " -r _
+
       for nome_gruppo in "${bienni[@]}"; do
         $RUN_CMD_WITH_QUERY --command deleteGroup --group "$nome_gruppo" --query " NO "
       done
     ;;
     12)
       echo "Crea tutti i gruppi dei bienni su GSuite"
+
+      local queryBienni
+      queryBienni="$(queryCdC::queryAllCdc " DISTINCT LOWER(biennio) " " LOWER(biennio) " )"
+
+      declare -a bienni
+      readarray -t bienni < <( $SQLITE_CMD -csv studenti.db "$queryBienni" )
+
+      echo "bienni: ${bienni[@]}"
+      read -p "Premi per continuare " -r _
       
       for nome_gruppo in "${bienni[@]}"; do
         echo "Creo gruppo $nome_gruppo su GSuite...!"
